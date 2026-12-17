@@ -70,7 +70,7 @@ export const CONTACT_INFO = {
   whatsappUrl:
     'https://wa.me/9779812794446?text=Hi%20Sandesh%2C%20I%27d%20like%20to%20discuss%20a%20website%20project.',
   instagramUrl: 'https://www.instagram.com/dev.sandesh1/?hl=en',
-  facebookUrl: 'https://web.facebook.com/?_rdc=1&_rdr#',
+  facebookUrl: 'https://web.facebook.com/profile.php?id=61595655702468',
 };
 
 export const PORTFOLIO_BUILDS: PortfolioBuild[] = [
