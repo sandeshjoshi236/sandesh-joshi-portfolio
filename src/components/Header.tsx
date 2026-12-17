@@ -36,7 +36,7 @@ export function Header({ activeView, theme, onToggleTheme, onNavigate }: HeaderP
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 transition-colors duration-200 dark:border-cyan-400/15 dark:bg-[#030509]/95">
+    <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/95 transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#05070B]/95">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-8 px-5 sm:px-8">
         {/* Zone 1: Single text element wordmark */}
         <a
@@ -45,7 +45,7 @@ export function Header({ activeView, theme, onToggleTheme, onNavigate }: HeaderP
             e.preventDefault();
             handleNav('home');
           }}
-          className="font-display text-lg font-semibold tracking-tight text-slate-950 dark:text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#22D3EE]"
+          className="font-display text-lg font-semibold tracking-tight text-zinc-950 dark:text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB]"
         >
           Sandesh Joshi
         </a>
@@ -68,10 +68,10 @@ export function Header({ activeView, theme, onToggleTheme, onNavigate }: HeaderP
                   handleNav(link.id);
                 }}
                 aria-current={isDedicatedActive ? 'page' : undefined}
-                className={`whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#22D3EE] ${
+                className={`whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB] ${
                   isDedicatedActive
-                    ? 'text-[#2563EB] underline underline-offset-8 dark:text-cyan-300'
-                    : 'text-slate-600 hover:text-[#2563EB] hover:underline hover:underline-offset-8 dark:text-slate-300 dark:hover:text-cyan-300'
+                    ? 'text-[#2563EB] underline underline-offset-8 dark:text-blue-400'
+                    : 'text-zinc-600 hover:text-zinc-950 hover:underline hover:underline-offset-8 dark:text-zinc-400 dark:hover:text-white'
                 }`}
               >
                 {link.label}
@@ -87,7 +87,7 @@ export function Header({ activeView, theme, onToggleTheme, onNavigate }: HeaderP
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 transition-colors hover:border-blue-400 hover:text-slate-950 dark:border-cyan-400/20 dark:bg-[#081020] dark:text-slate-200 dark:hover:border-cyan-400 dark:hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#22D3EE]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950 dark:border-white/10 dark:bg-[#0B0F17] dark:text-zinc-300 dark:hover:border-white/25 dark:hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#2563EB]"
           >
             {theme === 'dark' ? (
               <>
@@ -96,7 +96,7 @@ export function Header({ activeView, theme, onToggleTheme, onNavigate }: HeaderP
               </>
             ) : (
               <>
-                <Moon className="h-3.5 w-3.5 text-blue-600" />
+                <Moon className="h-3.5 w-3.5 text-[#2563EB]" />
                 <span className="hidden sm:inline">Dark</span>
               </>
             )}
@@ -105,7 +105,7 @@ export function Header({ activeView, theme, onToggleTheme, onNavigate }: HeaderP
           <button
             type="button"
             onClick={() => handleNav('contact')}
-            className="hidden sm:inline-flex items-center justify-center rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#22D3EE]"
+            className="hidden sm:inline-flex items-center justify-center rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
           >
             Contact
           </button>
@@ -115,7 +115,7 @@ export function Header({ activeView, theme, onToggleTheme, onNavigate }: HeaderP
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-800 md:hidden hover:bg-slate-100 dark:border-cyan-400/20 dark:text-white dark:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-[#22D3EE]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 text-zinc-800 md:hidden hover:bg-zinc-100 dark:border-white/10 dark:text-white dark:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-[#2563EB]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -124,7 +124,7 @@ export function Header({ activeView, theme, onToggleTheme, onNavigate }: HeaderP
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-5 py-4 md:hidden dark:border-cyan-400/15 dark:bg-[#060B16]">
+        <div className="border-t border-zinc-200 bg-white px-5 py-4 md:hidden dark:border-white/[0.08] dark:bg-[#05070B]">
           <nav className="flex flex-col gap-1" aria-label="Mobile Navigation">
             {MOBILE_LINKS.map((link) => {
               const isActive =

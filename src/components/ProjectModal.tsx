@@ -38,7 +38,7 @@ export function ProjectModal({ build, onClose, onRequestSimilar }: ProjectModalP
 
   if (!build) return null;
 
-  const externalSite = build.liveUrl ?? build.liveReference;
+  const externalSite = build.liveUrl;
 
   return (
     <div
@@ -132,11 +132,7 @@ export function ProjectModal({ build, onClose, onRequestSimilar }: ProjectModalP
               </div>
             </div>
             <div className={viewportMode === 'mobile' ? 'aspect-[4/5]' : 'aspect-[16/9]'}>
-              <BuildVisualSlot
-                title={build.title}
-                imageUrl={build.imageUrl}
-                svgVariant={build.svgVariant}
-              />
+              <BuildVisualSlot build={build} />
             </div>
           </div>
         </div>

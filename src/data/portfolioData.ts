@@ -13,26 +13,21 @@ export type BuildCategory =
   | 'all'
   | 'commerce-gaming'
   | 'local-business'
-  | 'education'
-  | 'core-apps';
+  | 'design-canvas';
 
 export type InteractiveDemoKey =
   | 'collector'
   | 'gym'
-  | 'institute'
   | 'saloon'
   | 'gaming'
-  | 'canvas'
-  | 'storeit'
-  | 'movee'
-  | 'weather';
+  | 'canvas';
 
 export interface PortfolioBuild {
   id: string;
   title: string;
   shortLabel: string;
   previewDomain: string;
-  liveUrl?: string;
+  liveUrl: string;
   sourceCodeUrl?: string;
   industry: string;
   category: Exclude<BuildCategory, 'all'>;
@@ -43,18 +38,14 @@ export interface PortfolioBuild {
   architecture: string;
   highlights: string[];
   metrics: { label: string; value: string }[];
-  imageUrl?: string;
-  svgVariant?: 'canvas' | 'storeit' | 'movee' | 'weather';
-  featuredSpan?: boolean;
+  imageUrl: string;
   demoKey: InteractiveDemoKey;
-  liveReference?: string;
 }
 
-export interface SkillItem {
-  name: string;
-  category: 'Frontend & 3D' | 'Styling & Motion' | 'Backend & Cloud';
-  level: number;
-  note: string;
+export interface SkillGroup {
+  category: 'Frontend & 3D' | 'Interface & Motion' | 'Backend & Delivery';
+  summary: string;
+  tools: { name: string; detail: string }[];
 }
 
 export interface ServiceItem {
@@ -73,7 +64,6 @@ export interface ProcessStep {
 
 export const PROFILE_PHOTO = '/assets/aistudio/myphoto_9eeb1c60.jpeg';
 
-// Verified contact & website information (editable)
 export const CONTACT_INFO = {
   email: 'sandeshjoshi236@gmail.com',
   whatsappDisplay: '+977 9812794446',
@@ -81,101 +71,66 @@ export const CONTACT_INFO = {
     'https://wa.me/9779812794446?text=Hi%20Sandesh%2C%20I%27d%20like%20to%20discuss%20a%20website%20project.',
   instagramUrl: 'https://www.instagram.com/dev.sandesh1/?hl=en',
   facebookUrl: 'https://web.facebook.com/?_rdc=1&_rdr#',
-  // Leave empty until exact public GitHub handle is confirmed — editable directly in the UI or here
-  githubUrl: '',
 };
 
 export const PORTFOLIO_BUILDS: PortfolioBuild[] = [
-  {
-    id: 'collector-market',
-    title: 'CR7 Collectors Market',
-    shortLabel: 'Collector Market',
-    previewDomain: 'cr7-collectors-market.vercel.app',
-    liveUrl: 'https://cr7-collectors-market.vercel.app/',
-    sourceCodeUrl: '',
-    industry: 'Marketplace & Collectibles',
-    category: 'commerce-gaming',
-    year: '2026',
-    stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Vercel'],
-    summary:
-      'Dedicated collector marketplace for rare CR7 memorabilia, graded trading cards, signed jerseys, and limited-edition collectibles with provenance details.',
-    problem:
-      'Collectors needed a focused marketplace with verified edition grades, transparent valuations, and frictionless browsing instead of scattered social listings.',
-    architecture:
-      'Built a fast SSR catalog with edition filters, live bid steppers, provenance certificates, and personal collector vault tracking.',
-    highlights: [
-      'Live auction & valuation tracking with increment controls',
-      'Edition grade & certificate verification view per collectible',
-      'Collector vault watchlist for rare drops and memorabilia',
-    ],
-    metrics: [
-      { label: 'Catalog Speed', value: '85ms' },
-      { label: 'Core Modules', value: '12' },
-      { label: 'Hosting', value: 'Vercel' },
-    ],
-    imageUrl: '/src/assets/images/project_collector_market_1797337214319.jpg',
-    featuredSpan: true,
-    demoKey: 'collector',
-  },
   {
     id: 'vyayamshala-gym',
     title: 'Vyayamshala Gym & Fitness',
     shortLabel: 'Gym & Fitness',
     previewDomain: 'vyayamshala-ochre.vercel.app',
     liveUrl: 'https://vyayamshala-ochre.vercel.app/',
-    sourceCodeUrl: '',
-    industry: 'Fitness & Memberships',
+    industry: 'Fitness Club',
     category: 'local-business',
     year: '2026',
-    stack: ['React', 'TypeScript', 'Tailwind CSS', 'Vercel'],
+    stack: ['React', 'TypeScript', 'Tailwind CSS'],
     summary:
-      'High-energy athletic club website for Vyayamshala featuring membership tiers, strength & conditioning programs, trainer schedules, and a BMI planner.',
+      'Strength and conditioning club website with clear membership tiers, weekly class timetables, coach profiles, and an interactive BMI planner.',
     problem:
-      'Fitness centers lose potential members when pricing, training schedules, and coaching plans are buried behind outdated pages.',
+      'Prospective gym members often bounce when membership pricing, training schedules, and coaching plans are scattered or hard to compare on mobile.',
     architecture:
-      'Engineered an athletic dark-contrast site with instant monthly/annual plan comparisons, daily class filtering, and interactive fitness calculators.',
+      'Built a fast, responsive club site pairing monthly/annual membership toggles with an interactive fitness & nutrition calculator.',
     highlights: [
-      'Monthly vs. annual membership comparison with clear perks',
-      'Coach specialization roster and weekly training timetable',
-      'Built-in BMI & daily protein target calculator for visitors',
+      'Monthly vs. annual membership tier comparison',
+      'Weekly strength and conditioning schedule filter',
+      'Built-in BMI & daily protein calculator',
     ],
     metrics: [
       { label: 'Plan Tiers', value: '03' },
       { label: 'Weekly Classes', value: '28' },
-      { label: 'Hosting', value: 'Vercel' },
+      { label: 'Deployment', value: 'Vercel' },
     ],
     imageUrl: '/src/assets/images/project_gym_fitness_1797337214411.jpg',
     demoKey: 'gym',
   },
   {
-    id: 'unisex-saloon',
-    title: 'Unisex Saloon & Makeup Studio',
-    shortLabel: 'Saloon & Makeup',
-    previewDomain: 'unisex-saloon-and-makeup-studio-aca.vercel.app',
-    liveUrl: 'https://unisex-saloon-and-makeup-studio-aca.vercel.app/',
-    sourceCodeUrl: '',
-    industry: 'Grooming & Makeup Studio',
-    category: 'local-business',
+    id: 'collector-market',
+    title: 'CR7 Collectors Market',
+    shortLabel: 'Collector Market',
+    previewDomain: 'cr7-collectors-market.vercel.app',
+    liveUrl: 'https://cr7-collectors-market.vercel.app/',
+    industry: 'Marketplace',
+    category: 'commerce-gaming',
     year: '2026',
-    stack: ['React', 'Tailwind CSS', 'Motion', 'Vercel'],
+    stack: ['Next.js', 'TypeScript', 'Tailwind CSS'],
     summary:
-      'Editorial unisex hair saloon and makeup studio website featuring transparent service menus, bridal & grooming packages, and chair slot booking.',
+      'Curated marketplace for rare CR7 memorabilia, graded trading cards, signed match jerseys, and limited-edition collector pieces.',
     problem:
-      'Walk-in bottlenecks and phone scheduling caused missed appointments and uneven stylist availability during peak weekends.',
+      'Collectors needed a focused storefront with verified edition grades and transparent valuations rather than unstructured social listings.',
     architecture:
-      'Crafted an uncluttered service catalog paired with a three-tap stylist and appointment slot reservation flow.',
+      'Structured a fast Next.js catalog with edition filtering, bid increment controls, and provenance verification views.',
     highlights: [
-      'Duration-aware hair, grooming, and makeup menu with transparent pricing',
-      'Senior stylist & makeup artist selector with specializations',
-      'Interactive live chair availability time-slot picker',
+      'Edition grade & certificate verification details',
+      'Live sample bidding and valuation controls',
+      'Clean responsive catalog grid across devices',
     ],
     metrics: [
-      { label: 'Booking Time', value: '30s' },
-      { label: 'Services', value: '18' },
-      { label: 'Hosting', value: 'Vercel' },
+      { label: 'Route Load', value: '<100ms' },
+      { label: 'Categories', value: '06' },
+      { label: 'Deployment', value: 'Vercel' },
     ],
-    imageUrl: '/src/assets/images/project_saloon_studio_1797337215977.jpg',
-    demoKey: 'saloon',
+    imageUrl: '/src/assets/images/project_collector_market_1797337214319.jpg',
+    demoKey: 'collector',
   },
   {
     id: 'gaming-arena',
@@ -183,30 +138,57 @@ export const PORTFOLIO_BUILDS: PortfolioBuild[] = [
     shortLabel: 'Gaming Website',
     previewDomain: 'manishjoshi-ten.vercel.app',
     liveUrl: 'https://manishjoshi-ten.vercel.app/',
-    sourceCodeUrl: '',
-    industry: 'Gaming & Interactive Web',
+    industry: 'Gaming & Esports',
     category: 'commerce-gaming',
     year: '2026',
-    stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Vercel'],
+    stack: ['Next.js', 'TypeScript', 'Tailwind CSS'],
     summary:
-      'Competitive gaming and interactive web hub featuring live knockout tournament brackets, squad registration, player rankings, and match feeds.',
+      'Competitive gaming portal featuring knockout tournament brackets, squad registration flows, match feeds, and leaderboard standings.',
     problem:
-      'Regional gaming communities needed a central tournament portal instead of tracking brackets across spreadsheets and chat screenshots.',
+      'Local tournament organizers needed a single web hub to publish live brackets and accept team signups without spreadsheet clutter.',
     architecture:
-      'Implemented bracket tree views, squad roster cards, and live match score updates with responsive desktop and mobile layouts.',
+      'Designed clear bracket trees, squad roster layouts, and responsive scoreboards optimized for both desktop and mobile viewers.',
     highlights: [
-      'Interactive knockout bracket explorer across active titles',
-      'Squad roster & win-rate leaderboard with aligned tabular data',
-      'Instant squad registration for Valorant and CS2 qualifiers',
+      'Title-switchable knockout tournament brackets',
+      'Squad roster & win-rate standings',
+      'Streamlined qualifier registration flow',
     ],
     metrics: [
-      { label: 'Active Squads', value: '32' },
-      { label: 'Game Titles', value: '04' },
-      { label: 'Hosting', value: 'Vercel' },
+      { label: 'Squad Slots', value: '32' },
+      { label: 'Titles', value: '04' },
+      { label: 'Deployment', value: 'Vercel' },
     ],
     imageUrl: '/src/assets/images/project_gaming_arena_1797337215265.jpg',
-    featuredSpan: true,
     demoKey: 'gaming',
+  },
+  {
+    id: 'unisex-saloon',
+    title: 'Unisex Saloon & Makeup Studio',
+    shortLabel: 'Saloon & Makeup',
+    previewDomain: 'unisex-saloon-and-makeup-studio-aca.vercel.app',
+    liveUrl: 'https://unisex-saloon-and-makeup-studio-aca.vercel.app/',
+    industry: 'Saloon & Beauty',
+    category: 'local-business',
+    year: '2026',
+    stack: ['React', 'Tailwind CSS', 'Motion'],
+    summary:
+      'Clean appointment and service showcase for a unisex grooming saloon and bridal makeup studio with clear pricing and time-slot booking.',
+    problem:
+      'Weekend walk-ins and manual phone bookings created scheduling friction and missed appointments for stylists.',
+    architecture:
+      'Built an editorial service catalog paired with a quick three-step service and time-slot reservation flow.',
+    highlights: [
+      'Categorized hair, grooming, and bridal makeup menu',
+      'Senior stylist & artist selection',
+      'Interactive chair time-slot picker',
+    ],
+    metrics: [
+      { label: 'Booking Flow', value: '3 Steps' },
+      { label: 'Services', value: '18' },
+      { label: 'Deployment', value: 'Vercel' },
+    ],
+    imageUrl: '/src/assets/images/project_saloon_studio_1797337215977.jpg',
+    demoKey: 'saloon',
   },
   {
     id: 'pixel-perfect-canvas',
@@ -214,225 +196,126 @@ export const PORTFOLIO_BUILDS: PortfolioBuild[] = [
     shortLabel: 'Pixel Canvas',
     previewDomain: 'pixel-perfect-canvas-5744.vercel.app',
     liveUrl: 'https://pixel-perfect-canvas-5744.vercel.app/',
-    sourceCodeUrl: '',
-    industry: 'Design Tool & Canvas UI',
-    category: 'core-apps',
+    industry: 'Design Workspace',
+    category: 'design-canvas',
     year: '2026',
-    stack: ['React', 'TypeScript', 'Tailwind CSS', 'Vercel'],
+    stack: ['React', 'TypeScript', 'Tailwind CSS'],
     summary:
-      'Precision web design workspace and interactive visual canvas built for crisp layout composition, grid alignment, and pixel-accurate prototyping.',
+      'Browser-based layout and visual canvas tool built for checking spacing, grid snapping, and responsive frame proportions.',
     problem:
-      'Designers and frontend builders wanted a fast browser-based canvas to inspect alignment, spacing, and visual hierarchy without heavy desktop software.',
+      'Frontend builders wanted a lightweight browser canvas to test grid alignment and spacing rules without heavy desktop tools.',
     architecture:
-      'Engineered an interactive grid-snap workspace with layer controls, alignment guides, and clean export-ready layout states.',
+      'Engineered an interactive 8px/16px snap workspace with guide toggles and responsive viewport framing.',
     highlights: [
-      'Interactive grid snapping and alignment rule overlays',
-      'Responsive frame switching and layer inspection controls',
-      'Deployed live on Vercel for instant browser access',
+      'Toggleable 8px and 16px alignment grids',
+      'Clean layout guide overlays',
+      'Zero-install browser workspace on Vercel',
     ],
     metrics: [
-      { label: 'Render Target', value: '60fps' },
-      { label: 'Snap Grid', value: '8px' },
-      { label: 'Hosting', value: 'Vercel' },
+      { label: 'Frame Rate', value: '60fps' },
+      { label: 'Grid Snap', value: '8px' },
+      { label: 'Deployment', value: 'Vercel' },
     ],
-    svgVariant: 'canvas',
+    imageUrl: '/src/assets/images/hero_developer_studio_1797337214677.jpg',
     demoKey: 'canvas',
-  },
-  {
-    id: 'apex-institute',
-    title: 'Apex Computer Institute',
-    shortLabel: 'Computer Institute',
-    previewDomain: 'apexinstitute.sandeshjoshi.dev',
-    sourceCodeUrl: '',
-    industry: 'IT Education & Training',
-    category: 'education',
-    year: '2026',
-    stack: ['Next.js', 'React', 'Tailwind CSS', 'PostgreSQL'],
-    summary:
-      'Academic portal for computer science and IT training institutes with syllabus explorers, shift schedules, and online certificate verification.',
-    problem:
-      'Prospective students struggled to compare course syllabi, check morning/evening seat availability, or verify alumni certificates online.',
-    architecture:
-      'Structured modular course track pages paired with an instant certificate ID verification engine and admission inquiry routing.',
-    highlights: [
-      'Detailed syllabi for Full-Stack Web, Python, UI Design, and Office IT',
-      'Instant student certificate ID verification lookup',
-      'Batch seat availability across morning, day, and evening shifts',
-    ],
-    metrics: [
-      { label: 'Course Tracks', value: '06' },
-      { label: 'Lab Stations', value: '40' },
-      { label: 'Verify Speed', value: '<120ms' },
-    ],
-    imageUrl: '/src/assets/images/project_computer_institute_1797337216448.jpg',
-    demoKey: 'institute',
-  },
-  {
-    id: 'storeit-vault',
-    title: 'StoreIt Cloud Drive',
-    shortLabel: 'StoreIt App',
-    previewDomain: 'storeit-cloud-drive.app',
-    sourceCodeUrl: '',
-    industry: 'Cloud Storage Platform',
-    category: 'core-apps',
-    year: '2025',
-    stack: ['Next.js', 'Tailwind CSS', 'Appwrite', 'TypeScript'],
-    summary:
-      'Full-stack file management and cloud storage application with OTP authentication, categorized document views, and shareable access controls.',
-    problem:
-      'Users needed a clean workspace to upload, organize, rename, and share files with clear storage quota visibility across file types.',
-    architecture:
-      'Built with Next.js App Router and Appwrite Storage & Auth, featuring instant category filtering and responsive dashboard navigation.',
-    highlights: [
-      'Drag-and-drop ingestion categorized by Docs, Images, Media, and Others',
-      'Per-file rename, details modal, and secure link sharing',
-      'Real-time storage quota metering across categories',
-    ],
-    metrics: [
-      { label: 'Auth Flow', value: 'OTP' },
-      { label: 'File Buckets', value: '04' },
-      { label: 'Status', value: 'Shipped' },
-    ],
-    svgVariant: 'storeit',
-    demoKey: 'storeit',
-  },
-  {
-    id: 'movee-stream',
-    title: 'Movee Discovery App',
-    shortLabel: 'Movee App',
-    previewDomain: 'movee-discovery.app',
-    sourceCodeUrl: '',
-    industry: 'Media & Streaming UI',
-    category: 'core-apps',
-    year: '2025',
-    stack: ['Next.js', 'Tailwind CSS', 'Appwrite', 'REST APIs'],
-    summary:
-      'Responsive movie discovery and trending catalog web app featuring curated collections, debounced search, and dynamic popularity rankings.',
-    problem:
-      'Browsing trending films across devices often suffers from cluttered layouts and sluggish search feedback.',
-    architecture:
-      'Combined debounced server search with Appwrite-backed search telemetry to surface trending releases in a crisp cinema grid.',
-    highlights: [
-      'Instant debounced title search with popularity ranking',
-      'Genre & release year filtering with clean poster layout',
-      'Optimized image loading and responsive card grid',
-    ],
-    metrics: [
-      { label: 'Debounce', value: '300ms' },
-      { label: 'Rendering', value: 'SSR' },
-      { label: 'Status', value: 'Shipped' },
-    ],
-    svgVariant: 'movee',
-    demoKey: 'movee',
-  },
-  {
-    id: 'weather-pulse',
-    title: 'Live Weather Forecast App',
-    shortLabel: 'Weather App',
-    previewDomain: 'live-weather-forecast.app',
-    sourceCodeUrl: '',
-    industry: 'Utility & Telemetry UI',
-    category: 'core-apps',
-    year: '2025',
-    stack: ['React.js', 'Tailwind CSS', 'OpenWeather API'],
-    summary:
-      'Real-time weather tracking application delivering live city conditions, hourly temperature trends, humidity, and wind metrics.',
-    problem:
-      'Standard weather widgets bury essential daily metrics under heavy ad clutter and slow reloads.',
-    architecture:
-      'Engineered a lightweight React client with city quick-switching, metric/imperial unit toggling, and responsive forecast cards.',
-    highlights: [
-      'Instant city weather lookup with metric/imperial unit switching',
-      'Clean hourly temperature, humidity, and wind readout',
-      'Lightweight zero-clutter layout built in React & Tailwind',
-    ],
-    metrics: [
-      { label: 'API Sync', value: 'Live' },
-      { label: 'Bundle Size', value: 'Light' },
-      { label: 'Status', value: 'Shipped' },
-    ],
-    svgVariant: 'weather',
-    demoKey: 'weather',
   },
 ];
 
-export const SKILLS_LIST: SkillItem[] = [
-  { name: 'React.js & Next.js', category: 'Frontend & 3D', level: 95, note: 'App Router, SSR, SPA' },
-  { name: 'TypeScript & JavaScript', category: 'Frontend & 3D', level: 92, note: 'Strict typing, ES2024' },
-  { name: 'Three.js / WebGL', category: 'Frontend & 3D', level: 84, note: '3D scenes, lighting, shaders' },
-  { name: 'Tailwind CSS', category: 'Styling & Motion', level: 96, note: 'Design systems, responsive grids' },
-  { name: 'Framer Motion', category: 'Styling & Motion', level: 90, note: 'Springs, 3D tilt, transitions' },
-  { name: 'HTML5, CSS3 & UI Systems', category: 'Styling & Motion', level: 94, note: 'Semantic markup, WCAG AA' },
-  { name: 'Appwrite & REST APIs', category: 'Backend & Cloud', level: 88, note: 'Auth, storage, databases' },
-  { name: 'Node.js & Express', category: 'Backend & Cloud', level: 85, note: 'Server routes, integrations' },
-  { name: 'Git, GitHub & Vercel', category: 'Backend & Cloud', level: 92, note: 'CI/CD, Core Web Vitals' },
+export const SKILL_GROUPS: SkillGroup[] = [
+  {
+    category: 'Frontend & 3D',
+    summary: 'Component architecture, type safety, and interactive browser scenes.',
+    tools: [
+      { name: 'React 19 & Next.js', detail: 'App Router, SSR, interactive SPAs' },
+      { name: 'TypeScript', detail: 'Strict types, maintainable state & APIs' },
+      { name: 'Three.js / WebGL', detail: 'Custom 3D geometry, studio lighting, cameras' },
+    ],
+  },
+  {
+    category: 'Interface & Motion',
+    summary: 'Responsive layout systems, crisp typography, and purposeful transitions.',
+    tools: [
+      { name: 'Tailwind CSS', detail: 'Design tokens, Bento grids, light & dark themes' },
+      { name: 'Framer Motion', detail: 'View transitions, scroll reveals, tactile states' },
+      { name: 'HTML5 & Accessibility', detail: 'Semantic landmarks, keyboard focus, WCAG AA' },
+    ],
+  },
+  {
+    category: 'Backend & Delivery',
+    summary: 'Production APIs, cloud storage, and edge deployments.',
+    tools: [
+      { name: 'Node.js & Express', detail: 'REST endpoints, validation, server routing' },
+      { name: 'Appwrite & Cloud DBs', detail: 'Auth sessions, file storage, structured data' },
+      { name: 'Git & Vercel', detail: 'Clean branches, preview URLs, Web Vitals' },
+    ],
+  },
 ];
 
 export const SERVICES_LIST: ServiceItem[] = [
   {
-    number: '01.',
+    number: '01',
     title: 'Business Website Development',
     description:
-      'Conversion-focused websites for gyms, saloons, institutes, and growing brands — engineered with clear messaging, booking workflows, and speed.',
-    deliverables: ['Custom Brand Architecture', 'Lead & Booking Flows', 'Analytics & SEO Ready'],
+      'Fast, straightforward websites for gyms, saloons, marketplaces, and local businesses built to turn visitors into inquiries and bookings.',
+    deliverables: ['Custom layout & copy', 'Booking or lead forms', 'SEO & mobile ready'],
   },
   {
-    number: '02.',
+    number: '02',
     title: 'Portfolio Website Development',
     description:
-      'Distinctive interactive portfolios for creators, founders, and engineers with 3D motion, clean typography, and memorable project showcases.',
-    deliverables: ['Interactive 3D & Motion', 'Case Study Layouts', 'Fast Edge Deployment'],
+      'Clean, memorable portfolio sites for creators, developers, and founders with interactive previews and crisp project case studies.',
+    deliverables: ['Interactive previews', 'Custom typography', 'Vercel edge hosting'],
   },
   {
-    number: '03.',
+    number: '03',
     title: 'Landing Page Development',
     description:
-      'High-impact product and campaign landing pages built around visual hierarchy, interactive previews, and measurable visitor conversion.',
-    deliverables: ['Hero & Value Framing', 'Interactive Demos', 'A/B Ready Structure'],
+      'Focused campaign and product pages structured around clear hierarchy, strong visuals, and fast load times.',
+    deliverables: ['Clear hero framing', 'Product showcase', 'Conversion tracking'],
   },
   {
-    number: '04.',
+    number: '04',
     title: 'Website Redesign',
     description:
-      'Transforming outdated static websites into modern, futuristic, accessible digital flagships without losing existing search equity.',
-    deliverables: ['Visual Overhaul', 'UX Simplification', 'Core Web Vitals Boost'],
+      'Modernizing older or slow sites into clean, maintainable React applications without losing existing traffic or brand identity.',
+    deliverables: ['UI refresh', 'Navigation cleanup', 'Speed optimization'],
   },
   {
-    number: '05.',
+    number: '05',
     title: 'Responsive Web Design',
     description:
-      'Fluid layouts tested across mobile touchscreens, tablets, and 1440px+ desktop monitors so every button and card feels effortless.',
-    deliverables: ['Mobile-First Breakpoints', 'Touch-Friendly Controls', 'Zero Horizontal Overflow'],
+      'Layouts verified across phones, tablets, and desktop monitors so navigation, forms, and cards work cleanly everywhere.',
+    deliverables: ['Mobile-first CSS', 'Touch targets', 'Zero overflow'],
   },
 ];
 
 export const PROCESS_STEPS: ProcessStep[] = [
   {
     step: '01',
-    title: 'Discovery & Goal Mapping',
+    title: 'Discovery & Scope',
     summary:
-      'We define your target customers, core conversion goal (bookings, sales, or leads), and the exact pages and features needed.',
-    outputs: ['Scope Blueprint', 'Sitemap & Flow', 'Timeline Plan'],
+      'We clarify your audience, the primary action visitors should take (booking, buying, or messaging), and the exact pages needed.',
+    outputs: ['Project brief', 'Page structure', 'Delivery timeline'],
   },
   {
     step: '02',
-    title: 'Visual Direction & Interactive Prototype',
+    title: 'Design & Layout',
     summary:
-      'I design the typography, color system, 3D perspective moments, and Bento layout structure so you see the exact look early.',
-    outputs: ['UI System', 'Interactive Layout', 'Mobile & Desktop Grids'],
+      'I establish typography, spacing, light/dark surface contrast, and interactive layout structure before writing production code.',
+    outputs: ['Visual direction', 'Responsive grid', 'Component hierarchy'],
   },
   {
     step: '03',
-    title: 'Full-Stack Engineering & Motion',
+    title: 'Development',
     summary:
-      'Built cleanly in React, TypeScript, Tailwind CSS, and Motion/Three.js with accessible controls, forms, and fast asset loading.',
-    outputs: ['Clean TypeScript Code', '3D & Motion Polish', 'Form & API Wiring'],
+      'Built cleanly with React, TypeScript, Tailwind CSS, and Three.js/Motion—keeping components modular and fast.',
+    outputs: ['TypeScript codebase', 'Interactive states', 'Forms & links wired'],
   },
   {
     step: '04',
-    title: 'Testing, Optimization & Launch',
+    title: 'QA & Launch',
     summary:
-      'Every breakpoint, link, and animation is verified for speed and accessibility before deploying live to Vercel with custom domains.',
-    outputs: ['Cross-Device QA', 'SEO Metadata', 'Vercel Deployment'],
+      'Every breakpoint, contrast pair, and link is tested across devices before shipping live to Vercel with your domain.',
+    outputs: ['Cross-device check', 'Metadata & SEO', 'Live deployment'],
   },
 ];

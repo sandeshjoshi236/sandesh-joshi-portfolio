@@ -423,7 +423,7 @@ export function ThreeSpaceCanvas({ theme }: ThreeSpaceCanvasProps) {
       ref={containerRef}
       aria-hidden="true"
       className={`pointer-events-none fixed inset-0 z-0 transition-opacity duration-300 ${
-        theme === 'light' ? 'opacity-55' : 'opacity-85'
+        theme === 'light' ? 'opacity-25' : 'opacity-45'
       }`}
     />
   );
