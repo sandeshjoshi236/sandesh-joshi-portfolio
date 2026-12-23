@@ -132,7 +132,7 @@ export function ProjectModal({ build, onClose, onRequestSimilar }: ProjectModalP
               </div>
             </div>
             <div className={viewportMode === 'mobile' ? 'aspect-[4/5]' : 'aspect-[16/9]'}>
-              <BuildVisualSlot build={build} />
+              <BuildVisualSlot build={build} priority />
             </div>
           </div>
         </div>

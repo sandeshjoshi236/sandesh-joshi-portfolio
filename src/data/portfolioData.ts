@@ -62,8 +62,9 @@ export interface ProcessStep {
   outputs: string[];
 }
 
-export const PROFILE_PHOTO = '/assets/aistudio/myphoto_9eeb1c60.jpeg';
-export const AI_BOT_AVATAR = '/src/assets/images/ai_chatbot_avatar_1798038818769.jpg';
+export const PROFILE_PHOTO = '/images/sandesh_portrait.webp';
+export const PROFILE_LOADER_AVATAR = '/images/sandesh_loader_avatar.webp';
+export const AI_BOT_AVATAR = '/images/ai_bot_avatar.webp';
 
 export const CONTACT_INFO = {
   email: 'sandeshjoshi236@gmail.com',
@@ -101,7 +102,7 @@ export const PORTFOLIO_BUILDS: PortfolioBuild[] = [
       { label: 'Weekly Classes', value: '28' },
       { label: 'Deployment', value: 'Vercel' },
     ],
-    imageUrl: '/src/assets/images/project_gym_fitness_1797337214411.jpg',
+    imageUrl: '/images/project_gym_fitness.webp',
     demoKey: 'gym',
   },
   {
@@ -130,7 +131,7 @@ export const PORTFOLIO_BUILDS: PortfolioBuild[] = [
       { label: 'Categories', value: '06' },
       { label: 'Deployment', value: 'Vercel' },
     ],
-    imageUrl: '/src/assets/images/project_collector_market_1797337214319.jpg',
+    imageUrl: '/images/project_collector_market.webp',
     demoKey: 'collector',
   },
   {
@@ -159,7 +160,7 @@ export const PORTFOLIO_BUILDS: PortfolioBuild[] = [
       { label: 'Titles', value: '04' },
       { label: 'Deployment', value: 'Vercel' },
     ],
-    imageUrl: '/src/assets/images/project_gaming_arena_1797337215265.jpg',
+    imageUrl: '/images/project_gaming_arena.webp',
     demoKey: 'gaming',
   },
   {
@@ -188,7 +189,7 @@ export const PORTFOLIO_BUILDS: PortfolioBuild[] = [
       { label: 'Services', value: '18' },
       { label: 'Deployment', value: 'Vercel' },
     ],
-    imageUrl: '/src/assets/images/project_saloon_studio_1797337215977.jpg',
+    imageUrl: '/images/project_saloon_studio.webp',
     demoKey: 'saloon',
   },
   {
@@ -217,7 +218,7 @@ export const PORTFOLIO_BUILDS: PortfolioBuild[] = [
       { label: 'Grid Snap', value: '8px' },
       { label: 'Deployment', value: 'Vercel' },
     ],
-    imageUrl: '/src/assets/images/hero_developer_studio_1797337214677.jpg',
+    imageUrl: '/images/project_pixel_canvas.webp',
     demoKey: 'canvas',
   },
 ];

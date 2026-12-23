@@ -73,8 +73,12 @@ export function Portrait3DFrame() {
             <img
               src={PROFILE_PHOTO}
               alt="Sandesh Joshi — Web Developer & Creative Designer"
-              referrerPolicy="no-referrer"
-              className="h-full w-full scale-[1.12] object-cover object-[50%_54%]"
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
+              width={640}
+              height={800}
+              className="h-full w-full object-cover object-top"
             />
             <div
               aria-hidden="true"

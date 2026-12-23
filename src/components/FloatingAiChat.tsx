@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  Loader2,
-  Mail,
   MessageCircle,
-  RefreshCw,
   RotateCcw,
   Send,
   X,
 } from 'lucide-react';
 import { AI_BOT_AVATAR, CONTACT_INFO } from '../data/portfolioData';
+import { getPortfolioAssistantReply } from '../utils/portfolioAssistant';
 
 interface ChatMessage {
   id: string;
@@ -30,6 +28,77 @@ const WELCOME_MESSAGE: ChatMessage = {
   text: "Hi! I'm Sandesh's AI assistant. Ask me anything about his skills, live projects, services, or how to get in touch.",
 };
 
+const LINK_PATTERN =
+  /(https?:\/\/[^\s)>,]+|sandeshjoshi236@gmail\.com|\+977\s?9812794446)/g;
+
+function renderMessageText(text: string, isUser: boolean) {
+  const parts = text.split(LINK_PATTERN);
+  return parts.map((part, idx) => {
+    if (/^https?:\/\//.test(part)) {
+      const cleaned = part.replace(/[.,;!?]+$/, '');
+      const trailing = part.slice(cleaned.length);
+      let label = cleaned;
+      try {
+        const u = new URL(cleaned);
+        label = u.hostname.replace(/^www\./, '') + (u.pathname !== '/' ? u.pathname : '');
+        if (label.length > 36) label = `${label.slice(0, 33)}…`;
+      } catch {
+        label = cleaned;
+      }
+      return (
+        <span key={idx}>
+          <a
+            href={cleaned}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`underline underline-offset-2 font-medium break-all ${
+              isUser
+                ? 'text-white hover:text-blue-100'
+                : 'text-[#2563EB] hover:text-[#1D4ED8] dark:text-blue-400 dark:hover:text-blue-300'
+            }`}
+          >
+            {label}
+          </a>
+          {trailing}
+        </span>
+      );
+    }
+    if (part === 'sandeshjoshi236@gmail.com') {
+      return (
+        <a
+          key={idx}
+          href={`mailto:${part}`}
+          className={`underline underline-offset-2 font-medium break-all ${
+            isUser
+              ? 'text-white hover:text-blue-100'
+              : 'text-[#2563EB] hover:text-[#1D4ED8] dark:text-blue-400 dark:hover:text-blue-300'
+          }`}
+        >
+          {part}
+        </a>
+      );
+    }
+    if (/^\+977\s?9812794446$/.test(part)) {
+      return (
+        <a
+          key={idx}
+          href={CONTACT_INFO.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`underline underline-offset-2 font-medium whitespace-nowrap ${
+            isUser
+              ? 'text-white hover:text-blue-100'
+              : 'text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300'
+          }`}
+        >
+          {part}
+        </a>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
 interface FloatingAiChatProps {
   open: boolean;
   onToggle: () => void;
@@ -40,15 +109,22 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [lastFailedQuestion, setLastFailedQuestion] = useState<string | null>(null);
 
   const listEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (open) {
-      setTimeout(() => inputRef.current?.focus(), 140);
+      setTimeout(() => inputRef.current?.focus(), 120);
     }
   }, [open]);
 
@@ -67,105 +143,56 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
-  const callChatApi = async (
-    trimmed: string,
-    historyPayload: { role: 'user' | 'assistant'; text: string }[],
-  ): Promise<{ reply?: string; error?: string; ok: boolean }> => {
-    const attemptFetch = async () => {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: trimmed,
-          history: historyPayload,
-        }),
-      });
-      const contentType = response.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) {
-        return {
-          ok: false,
-          status: response.status,
-          error: 'Could not reach the assistant right now. Please try again shortly.',
-        };
-      }
-      const data = (await response.json().catch(() => ({}))) as {
-        reply?: string;
-        error?: string;
-      };
-      return { ok: response.ok && Boolean(data.reply), status: response.status, ...data };
-    };
-
-    try {
-      let result = await attemptFetch();
-      if (!result.ok && result.status >= 500) {
-        await new Promise((resolve) => setTimeout(resolve, 450));
-        result = await attemptFetch();
-      }
-      return result;
-    } catch {
-      return {
-        ok: false,
-        error: 'Connection issue. Please check your network and try again.',
-      };
-    }
-  };
-
-  const sendQuestion = async (rawText: string, isRetry = false) => {
+  const sendQuestion = (rawText: string) => {
     const trimmed = rawText.trim();
     if (!trimmed || loading) return;
-
-    setError(null);
-    setLastFailedQuestion(null);
 
     const historyPayload = messages
       .filter((m) => m.id !== 'welcome')
       .slice(-8)
       .map((m) => ({ role: m.role, text: m.text }));
 
-    if (!isRetry) {
-      const userMsg: ChatMessage = {
-        id: `u-${Date.now()}`,
-        role: 'user',
-        text: trimmed,
-      };
-      setMessages((prev) => [...prev, userMsg]);
-      setInput('');
-    }
-
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}`,
+      role: 'user',
+      text: trimmed,
+    };
+    setMessages((prev) => [...prev, userMsg]);
+    setInput('');
     setLoading(true);
-    try {
-      const result = await callChatApi(trimmed, historyPayload);
-      if (!result.ok || !result.reply) {
-        setError(
-          result.error || 'Could not reach the assistant right now. Please try again shortly.',
-        );
-        setLastFailedQuestion(trimmed);
-        return;
-      }
 
+    const reply = getPortfolioAssistantReply(trimmed, historyPayload);
+
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
+    timerRef.current = window.setTimeout(() => {
       setMessages((prev) => [
         ...prev,
         {
           id: `a-${Date.now()}`,
           role: 'assistant',
-          text: result.reply as string,
+          text: reply,
         },
       ]);
-    } finally {
       setLoading(false);
-    }
+      timerRef.current = null;
+    }, 120);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    void sendQuestion(input);
+    sendQuestion(input);
   };
 
   const handleReset = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    setLoading(false);
     setMessages([WELCOME_MESSAGE]);
     setInput('');
-    setError(null);
-    setLastFailedQuestion(null);
     inputRef.current?.focus();
   };
 
@@ -256,7 +283,7 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
                           : 'rounded-bl-sm border border-zinc-200/80 bg-zinc-50 text-zinc-800 dark:border-white/[0.08] dark:bg-[#111827] dark:text-zinc-100'
                       }`}
                     >
-                      {msg.text}
+                      {renderMessageText(msg.text, isUser)}
                     </div>
                   </div>
                 );
@@ -268,7 +295,7 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
                     <button
                       key={q}
                       type="button"
-                      onClick={() => void sendQuestion(q)}
+                      onClick={() => sendQuestion(q)}
                       className="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-left text-xs font-medium text-zinc-700 transition-colors hover:border-[#2563EB] hover:text-[#2563EB] dark:border-white/10 dark:bg-[#0F1521] dark:text-zinc-300 dark:hover:border-blue-400 dark:hover:text-blue-400"
                     >
                       {q}
@@ -283,55 +310,34 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
                     src={AI_BOT_AVATAR}
                     alt=""
                     aria-hidden="true"
-                    referrerPolicy="no-referrer"
                     className="h-6 w-6 shrink-0 rounded-full border border-zinc-200 object-cover dark:border-white/15"
                   />
-                  <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-zinc-200/80 bg-zinc-50 px-3.5 py-2.5 text-xs text-zinc-500 dark:border-white/[0.08] dark:bg-[#111827] dark:text-zinc-400">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2563EB] dark:text-blue-400" />
-                    <span>Thinking...</span>
-                  </div>
-                </div>
-              )}
-
-              {error && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-red-500/30 bg-red-50 px-3.5 py-3 text-xs text-red-700 dark:bg-red-500/10 dark:text-red-200"
-                >
-                  <p>{error}</p>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[11px] font-medium">
-                    {lastFailedQuestion && (
-                      <button
-                        type="button"
-                        onClick={() => void sendQuestion(lastFailedQuestion, true)}
-                        className="inline-flex items-center gap-1 rounded-md border border-red-500/30 bg-white/80 px-2 py-1 text-red-700 hover:bg-white dark:bg-red-500/15 dark:text-red-100 dark:hover:bg-red-500/25"
-                      >
-                        <RefreshCw className="h-3 w-3" />
-                        <span>Retry</span>
-                      </button>
-                    )}
-                    <a
-                      href={CONTACT_INFO.whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 underline"
-                    >
-                      <MessageCircle className="h-3 w-3" />
-                      <span>WhatsApp</span>
-                    </a>
-                    <a
-                      href={`mailto:${CONTACT_INFO.email}`}
-                      className="inline-flex items-center gap-1 underline"
-                    >
-                      <Mail className="h-3 w-3" />
-                      <span>Email</span>
-                    </a>
+                  <div className="inline-flex items-center gap-1 rounded-2xl rounded-bl-sm border border-zinc-200/80 bg-zinc-50 px-3.5 py-2.5 dark:border-white/[0.08] dark:bg-[#111827]">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2563EB] dark:bg-blue-400" />
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2563EB] [animation-delay:120ms] dark:bg-blue-400" />
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2563EB] [animation-delay:240ms] dark:bg-blue-400" />
                   </div>
                 </div>
               )}
 
               <div ref={listEndRef} />
             </div>
+
+            {/* Quick Follow-Up Questions */}
+            {!showStarters && !loading && (
+              <div className="flex gap-1.5 overflow-x-auto border-t border-zinc-100 bg-zinc-50/70 px-3 py-2 dark:border-white/[0.06] dark:bg-[#0D131F]/80">
+                {STARTER_QUESTIONS.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => sendQuestion(q)}
+                    className="shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition-colors hover:border-[#2563EB] hover:text-[#2563EB] dark:border-white/10 dark:bg-[#111827] dark:text-zinc-300 dark:hover:border-blue-400 dark:hover:text-blue-400"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* Composer */}
             <form

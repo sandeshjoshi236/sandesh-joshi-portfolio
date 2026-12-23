@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   ArrowRight,
@@ -20,8 +20,13 @@ import {
   ServicesSection,
 } from './components/PortfolioSections';
 import { Portrait3DFrame } from './components/Portrait3DFrame';
-import { ProjectModal } from './components/ProjectModal';
-import { ThreeSpaceCanvas } from './components/ThreeSpaceCanvas';
+
+const ThreeSpaceCanvas = lazy(() =>
+  import('./components/ThreeSpaceCanvas').then((m) => ({ default: m.ThreeSpaceCanvas })),
+);
+const ProjectModal = lazy(() =>
+  import('./components/ProjectModal').then((m) => ({ default: m.ProjectModal })),
+);
 import {
   CONTACT_INFO,
   PORTFOLIO_BUILDS,
@@ -92,6 +97,7 @@ export default function App() {
   const [selectedBuild, setSelectedBuild] = useState<PortfolioBuild | null>(null);
   const [activeProcessStep, setActiveProcessStep] = useState(0);
   const [chatOpen, setChatOpen] = useState(false);
+  const [mount3D, setMount3D] = useState(false);
 
   // Contact form state
   const [name, setName] = useState('');
@@ -117,6 +123,31 @@ export default function App() {
       // Ignore
     }
   }, [theme]);
+
+  // Dismiss inline photo splash swiftly and defer Three.js background until idle
+  useEffect(() => {
+    const splash = document.getElementById('sandesh-splash');
+    const dismissTimer = window.setTimeout(() => {
+      if (splash) {
+        splash.classList.add('is-ready');
+        window.setTimeout(() => splash.remove(), 240);
+      }
+    }, 260);
+
+    let cancelIdle: () => void = () => {};
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(() => setMount3D(true), { timeout: 600 });
+      cancelIdle = () => window.cancelIdleCallback(id);
+    } else {
+      const id = setTimeout(() => setMount3D(true), 120);
+      cancelIdle = () => clearTimeout(id);
+    }
+
+    return () => {
+      window.clearTimeout(dismissTimer);
+      cancelIdle();
+    };
+  }, []);
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -271,8 +302,12 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#FAFAFA] text-zinc-900 transition-colors duration-200 dark:bg-[#05070B] dark:text-[#F8FAFC]">
-        {/* Architectural 3D Background Canvas */}
-        <ThreeSpaceCanvas theme={theme} />
+        {/* Architectural 3D Background Canvas (idle-loaded for instant first paint) */}
+        {mount3D && (
+          <Suspense fallback={null}>
+            <ThreeSpaceCanvas theme={theme} />
+          </Suspense>
+        )}
 
         <div className="relative z-20 flex flex-1 flex-col">
           <Header
@@ -859,12 +894,16 @@ export default function App() {
           </footer>
         </div>
 
-        {/* Interactive Case Study & Viewport Modal */}
-        <ProjectModal
-          build={selectedBuild}
-          onClose={() => setSelectedBuild(null)}
-          onRequestSimilar={(title) => navigateTo('contact', title)}
-        />
+        {/* Interactive Case Study & Viewport Modal (lazy-loaded on click) */}
+        {selectedBuild && (
+          <Suspense fallback={null}>
+            <ProjectModal
+              build={selectedBuild}
+              onClose={() => setSelectedBuild(null)}
+              onRequestSimilar={(title) => navigateTo('contact', title)}
+            />
+          </Suspense>
+        )}
 
         {/* Floating AI Chatbox & WhatsApp Dock */}
         <FloatingAiChat

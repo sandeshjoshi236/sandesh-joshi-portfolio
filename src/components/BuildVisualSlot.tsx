@@ -5,9 +5,14 @@ import type { PortfolioBuild } from '../data/portfolioData';
 interface BuildVisualSlotProps {
   build: PortfolioBuild;
   className?: string;
+  priority?: boolean;
 }
 
-export function BuildVisualSlot({ build, className = '' }: BuildVisualSlotProps) {
+export function BuildVisualSlot({
+  build,
+  className = '',
+  priority = false,
+}: BuildVisualSlotProps) {
   const [hasError, setHasError] = useState(false);
 
   if (build.imageUrl && !hasError) {
@@ -15,7 +20,8 @@ export function BuildVisualSlot({ build, className = '' }: BuildVisualSlotProps)
       <img
         src={build.imageUrl}
         alt={build.title}
-        referrerPolicy="no-referrer"
+        loading={priority ? 'eager' : 'lazy'}
+        decoding={priority ? 'sync' : 'async'}
         onError={() => setHasError(true)}
         className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] ${className}`}
       />
