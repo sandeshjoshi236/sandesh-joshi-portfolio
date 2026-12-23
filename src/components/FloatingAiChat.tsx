@@ -4,12 +4,12 @@ import {
   Loader2,
   Mail,
   MessageCircle,
-  MessageSquareText,
+  RefreshCw,
   RotateCcw,
   Send,
   X,
 } from 'lucide-react';
-import { CONTACT_INFO, PROFILE_PHOTO } from '../data/portfolioData';
+import { AI_BOT_AVATAR, CONTACT_INFO } from '../data/portfolioData';
 
 interface ChatMessage {
   id: string;
@@ -27,7 +27,7 @@ const STARTER_QUESTIONS = [
 const WELCOME_MESSAGE: ChatMessage = {
   id: 'welcome',
   role: 'assistant',
-  text: "Hi! I'm Sandesh's portfolio assistant. Ask me anything about his skills, live projects, services, or how to get in touch.",
+  text: "Hi! I'm Sandesh's AI assistant. Ask me anything about his skills, live projects, services, or how to get in touch.",
 };
 
 interface FloatingAiChatProps {
@@ -41,6 +41,7 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastFailedQuestion, setLastFailedQuestion] = useState<string | null>(null);
 
   const listEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -66,27 +67,11 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
-  const sendQuestion = async (rawText: string) => {
-    const trimmed = rawText.trim();
-    if (!trimmed || loading) return;
-
-    setError(null);
-    const userMsg: ChatMessage = {
-      id: `u-${Date.now()}`,
-      role: 'user',
-      text: trimmed,
-    };
-
-    const historyPayload = messages
-      .filter((m) => m.id !== 'welcome')
-      .slice(-8)
-      .map((m) => ({ role: m.role, text: m.text }));
-
-    setMessages((prev) => [...prev, userMsg]);
-    setInput('');
-    setLoading(true);
-
-    try {
+  const callChatApi = async (
+    trimmed: string,
+    historyPayload: { role: 'user' | 'assistant'; text: string }[],
+  ): Promise<{ reply?: string; error?: string; ok: boolean }> => {
+    const attemptFetch = async () => {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -95,16 +80,66 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
           history: historyPayload,
         }),
       });
-
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        return {
+          ok: false,
+          status: response.status,
+          error: 'Could not reach the assistant right now. Please try again shortly.',
+        };
+      }
       const data = (await response.json().catch(() => ({}))) as {
         reply?: string;
         error?: string;
       };
+      return { ok: response.ok && Boolean(data.reply), status: response.status, ...data };
+    };
 
-      if (!response.ok || !data.reply) {
+    try {
+      let result = await attemptFetch();
+      if (!result.ok && result.status >= 500) {
+        await new Promise((resolve) => setTimeout(resolve, 450));
+        result = await attemptFetch();
+      }
+      return result;
+    } catch {
+      return {
+        ok: false,
+        error: 'Connection issue. Please check your network and try again.',
+      };
+    }
+  };
+
+  const sendQuestion = async (rawText: string, isRetry = false) => {
+    const trimmed = rawText.trim();
+    if (!trimmed || loading) return;
+
+    setError(null);
+    setLastFailedQuestion(null);
+
+    const historyPayload = messages
+      .filter((m) => m.id !== 'welcome')
+      .slice(-8)
+      .map((m) => ({ role: m.role, text: m.text }));
+
+    if (!isRetry) {
+      const userMsg: ChatMessage = {
+        id: `u-${Date.now()}`,
+        role: 'user',
+        text: trimmed,
+      };
+      setMessages((prev) => [...prev, userMsg]);
+      setInput('');
+    }
+
+    setLoading(true);
+    try {
+      const result = await callChatApi(trimmed, historyPayload);
+      if (!result.ok || !result.reply) {
         setError(
-          data.error || 'Could not reach the assistant right now. Please try again shortly.',
+          result.error || 'Could not reach the assistant right now. Please try again shortly.',
         );
+        setLastFailedQuestion(trimmed);
         return;
       }
 
@@ -113,11 +148,9 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
         {
           id: `a-${Date.now()}`,
           role: 'assistant',
-          text: data.reply as string,
+          text: result.reply as string,
         },
       ]);
-    } catch {
-      setError('Connection issue. Please check your network and try again.');
     } finally {
       setLoading(false);
     }
@@ -132,6 +165,7 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
     setMessages([WELCOME_MESSAGE]);
     setInput('');
     setError(null);
+    setLastFailedQuestion(null);
     inputRef.current?.focus();
   };
 
@@ -139,33 +173,39 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
 
   return (
     <>
-      {/* Chat Dialog Panel */}
+      {/* Chat Dialog Panel: positioned neatly beside the dock on desktop, cleanly above on mobile */}
       <AnimatePresence>
         {open && (
           <motion.section
             role="dialog"
-            aria-label="Ask about Sandesh Joshi"
-            initial={{ opacity: 0, y: 16, scale: 0.97 }}
+            aria-label="Sandesh's AI Assistant"
+            initial={{ opacity: 0, y: 14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.97 }}
+            exit={{ opacity: 0, y: 10, scale: 0.97 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed right-5 bottom-20 z-50 flex h-[min(520px,calc(100vh-7rem))] w-[calc(100vw-2.5rem)] max-w-[380px] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl shadow-zinc-900/15 dark:border-white/12 dark:bg-[#0B0F17] dark:shadow-black/60"
+            className="fixed right-4 left-4 bottom-28 z-50 flex h-[min(540px,calc(100vh-8.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl shadow-zinc-900/15 sm:left-auto sm:right-[5.75rem] sm:bottom-5 sm:h-[min(540px,calc(100vh-4rem))] sm:w-[388px] dark:border-white/12 dark:bg-[#0B0F17] dark:shadow-black/65"
           >
             {/* Header */}
-            <div className="flex items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50/90 px-4 py-3 dark:border-white/[0.08] dark:bg-[#0F1521]">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <img
-                  src={PROFILE_PHOTO}
-                  alt="Sandesh Joshi"
-                  referrerPolicy="no-referrer"
-                  className="h-9 w-9 shrink-0 rounded-full border border-zinc-200 object-cover object-[50%_54%] dark:border-white/15"
-                />
+            <div className="flex items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50/95 px-4 py-3.5 dark:border-white/[0.08] dark:bg-[#0F1521]">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="relative h-10 w-10 shrink-0">
+                  <img
+                    src={AI_BOT_AVATAR}
+                    alt="AI Chatbot Assistant"
+                    referrerPolicy="no-referrer"
+                    className="h-10 w-10 rounded-full border border-blue-500/30 object-cover shadow-sm"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-[#0F1521]"
+                  />
+                </div>
                 <div className="min-w-0">
                   <p className="truncate font-display text-sm font-semibold text-zinc-950 dark:text-white">
-                    Ask about Sandesh
+                    Sandesh&apos;s AI Assistant
                   </p>
                   <p className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">
-                    Skills, projects &amp; contact info
+                    Ask about skills, projects &amp; contact
                   </p>
                 </div>
               </div>
@@ -192,16 +232,25 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+            <div className="flex-1 space-y-3.5 overflow-y-auto px-4 py-4">
               {messages.map((msg) => {
                 const isUser = msg.role === 'user';
                 return (
                   <div
                     key={msg.id}
-                    className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
+                    className={`flex items-end gap-2 ${isUser ? 'justify-end' : 'justify-start'}`}
                   >
+                    {!isUser && (
+                      <img
+                        src={AI_BOT_AVATAR}
+                        alt=""
+                        aria-hidden="true"
+                        referrerPolicy="no-referrer"
+                        className="h-6 w-6 shrink-0 rounded-full border border-zinc-200 object-cover dark:border-white/15"
+                      />
+                    )}
                     <div
-                      className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap ${
+                      className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap ${
                         isUser
                           ? 'rounded-br-sm bg-[#2563EB] text-white'
                           : 'rounded-bl-sm border border-zinc-200/80 bg-zinc-50 text-zinc-800 dark:border-white/[0.08] dark:bg-[#111827] dark:text-zinc-100'
@@ -214,7 +263,7 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
               })}
 
               {showStarters && (
-                <div className="flex flex-wrap gap-1.5 pt-1">
+                <div className="flex flex-wrap gap-1.5 pl-8 pt-1">
                   {STARTER_QUESTIONS.map((q) => (
                     <button
                       key={q}
@@ -229,7 +278,14 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
               )}
 
               {loading && (
-                <div className="flex justify-start">
+                <div className="flex items-end gap-2 justify-start">
+                  <img
+                    src={AI_BOT_AVATAR}
+                    alt=""
+                    aria-hidden="true"
+                    referrerPolicy="no-referrer"
+                    className="h-6 w-6 shrink-0 rounded-full border border-zinc-200 object-cover dark:border-white/15"
+                  />
                   <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-zinc-200/80 bg-zinc-50 px-3.5 py-2.5 text-xs text-zinc-500 dark:border-white/[0.08] dark:bg-[#111827] dark:text-zinc-400">
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2563EB] dark:text-blue-400" />
                     <span>Thinking...</span>
@@ -240,10 +296,20 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
               {error && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-500/30 bg-red-50 px-3.5 py-2.5 text-xs text-red-700 dark:bg-red-500/10 dark:text-red-200"
+                  className="rounded-xl border border-red-500/30 bg-red-50 px-3.5 py-3 text-xs text-red-700 dark:bg-red-500/10 dark:text-red-200"
                 >
                   <p>{error}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] font-medium">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[11px] font-medium">
+                    {lastFailedQuestion && (
+                      <button
+                        type="button"
+                        onClick={() => void sendQuestion(lastFailedQuestion, true)}
+                        className="inline-flex items-center gap-1 rounded-md border border-red-500/30 bg-white/80 px-2 py-1 text-red-700 hover:bg-white dark:bg-red-500/15 dark:text-red-100 dark:hover:bg-red-500/25"
+                      >
+                        <RefreshCw className="h-3 w-3" />
+                        <span>Retry</span>
+                      </button>
+                    )}
                     <a
                       href={CONTACT_INFO.whatsappUrl}
                       target="_blank"
@@ -258,7 +324,7 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
                       className="inline-flex items-center gap-1 underline"
                     >
                       <Mail className="h-3 w-3" />
-                      <span>Email Sandesh</span>
+                      <span>Email</span>
                     </a>
                   </div>
                 </div>
@@ -297,21 +363,26 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
         )}
       </AnimatePresence>
 
-      {/* Bottom-Right Floating Dock: Ask AI + WhatsApp */}
-      <div className="fixed right-5 bottom-5 z-40 flex items-center gap-2.5">
+      {/* Clean Vertical Bottom-Right Floating Dock: AI Avatar Trigger + WhatsApp */}
+      <div className="fixed right-5 bottom-5 z-40 flex flex-col items-end gap-2.5">
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          aria-label={open ? 'Close AI chat assistant' : 'Ask AI about Sandesh'}
-          className="inline-flex h-11 items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-900 shadow-lg shadow-zinc-900/10 transition-all duration-150 hover:-translate-y-0.5 hover:border-[#2563EB] hover:text-[#2563EB] dark:border-white/15 dark:bg-[#0F1521] dark:text-white dark:shadow-black/40 dark:hover:border-blue-400 dark:hover:text-blue-400 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+          aria-label={open ? 'Close AI chat assistant' : 'Open AI chat assistant'}
+          title="Ask AI about Sandesh"
+          className="group relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-2 border-[#2563EB]/70 bg-[#0B0F17] shadow-xl shadow-blue-950/35 transition-transform duration-150 hover:scale-105 hover:border-[#2563EB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
         >
           {open ? (
-            <X className="h-4 w-4 shrink-0" />
+            <X className="h-5 w-5 text-white" />
           ) : (
-            <MessageSquareText className="h-4 w-4 shrink-0 text-[#2563EB] dark:text-blue-400" />
+            <img
+              src={AI_BOT_AVATAR}
+              alt="Ask AI"
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+            />
           )}
-          <span>{open ? 'Close' : 'Ask AI'}</span>
         </button>
 
         <a
@@ -319,10 +390,11 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Chat on WhatsApp at ${CONTACT_INFO.whatsappDisplay}`}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white shadow-lg shadow-emerald-950/30 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-emerald-500 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+          title="Chat on WhatsApp"
+          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 text-xs font-semibold text-white shadow-lg shadow-emerald-950/30 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-emerald-500 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
         >
           <MessageCircle className="h-4 w-4 shrink-0" />
-          <span>WhatsApp</span>
+          <span className="hidden sm:inline">WhatsApp</span>
         </a>
       </div>
     </>

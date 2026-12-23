@@ -63,6 +63,7 @@ export interface ProcessStep {
 }
 
 export const PROFILE_PHOTO = '/assets/aistudio/myphoto_9eeb1c60.jpeg';
+export const AI_BOT_AVATAR = '/src/assets/images/ai_chatbot_avatar_1798038818769.jpg';
 
 export const CONTACT_INFO = {
   email: 'sandeshjoshi236@gmail.com',

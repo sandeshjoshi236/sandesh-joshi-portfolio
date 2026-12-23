@@ -159,13 +159,29 @@ async function startServer() {
     const promptInput = buildConversationPrompt(history, message);
 
     try {
-      const interaction = await ai.interactions.create({
-        model: MODEL_NAME,
-        input: promptInput,
-        system_instruction: PORTFOLIO_SYSTEM_INSTRUCTION,
-        generation_config: { thinking_level: 'low' },
-        store: false,
-      });
+      let interaction;
+      try {
+        interaction = await ai.interactions.create({
+          model: MODEL_NAME,
+          input: promptInput,
+          system_instruction: PORTFOLIO_SYSTEM_INSTRUCTION,
+          generation_config: { thinking_level: 'low' },
+          store: false,
+        });
+      } catch (firstErr: unknown) {
+        const firstStatus = (firstErr as { status?: number })?.status;
+        if (firstStatus === 401 || firstStatus === 403 || firstStatus === 400) {
+          throw firstErr;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 450));
+        interaction = await ai.interactions.create({
+          model: MODEL_NAME,
+          input: promptInput,
+          system_instruction: PORTFOLIO_SYSTEM_INSTRUCTION,
+          generation_config: { thinking_level: 'low' },
+          store: false,
+        });
+      }
 
       const reply = interaction.output_text?.trim();
       if (!reply) {
