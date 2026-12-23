@@ -11,6 +11,7 @@ import {
   MessageCircle,
   Trash2,
 } from 'lucide-react';
+import { FloatingAiChat } from './components/FloatingAiChat';
 import { Header } from './components/Header';
 import { MagneticControl, Tilt3DCard } from './components/InteractivePrimitives';
 import {
@@ -90,6 +91,7 @@ export default function App() {
   const [activeFilter, setActiveFilter] = useState<BuildCategory>('all');
   const [selectedBuild, setSelectedBuild] = useState<PortfolioBuild | null>(null);
   const [activeProcessStep, setActiveProcessStep] = useState(0);
+  const [chatOpen, setChatOpen] = useState(false);
 
   // Contact form state
   const [name, setName] = useState('');
@@ -864,17 +866,12 @@ export default function App() {
           onRequestSimilar={(title) => navigateTo('contact', title)}
         />
 
-        {/* Floating WhatsApp Button */}
-        <a
-          href={CONTACT_INFO.whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Chat on WhatsApp at ${CONTACT_INFO.whatsappDisplay}`}
-          className="fixed right-5 bottom-5 z-40 inline-flex h-11 items-center gap-2 rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white shadow-lg shadow-emerald-950/30 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-emerald-500 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
-        >
-          <MessageCircle className="h-4 w-4 shrink-0" />
-          <span>WhatsApp</span>
-        </a>
+        {/* Floating AI Chatbox & WhatsApp Dock */}
+        <FloatingAiChat
+          open={chatOpen}
+          onToggle={() => setChatOpen((prev) => !prev)}
+          onClose={() => setChatOpen(false)}
+        />
       </div>
     </MotionConfig>
   );
