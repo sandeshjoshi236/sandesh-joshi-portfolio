@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import {
   MessageCircle,
   RotateCcw,
@@ -201,27 +200,25 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
   return (
     <>
       {/* Chat Dialog Panel: positioned neatly beside the dock on desktop, cleanly above on mobile */}
-      <AnimatePresence>
-        {open && (
-          <motion.section
-            role="dialog"
-            aria-label="Sandesh's AI Assistant"
-            initial={{ opacity: 0, y: 14, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.97 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed right-4 left-4 bottom-28 z-50 flex h-[min(540px,calc(100vh-8.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl shadow-zinc-900/15 sm:left-auto sm:right-[5.75rem] sm:bottom-5 sm:h-[min(540px,calc(100vh-4rem))] sm:w-[388px] dark:border-white/12 dark:bg-[#0B0F17] dark:shadow-black/65"
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50/95 px-4 py-3.5 dark:border-white/[0.08] dark:bg-[#0F1521]">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="relative h-10 w-10 shrink-0">
-                  <img
-                    src={AI_BOT_AVATAR}
-                    alt="AI Chatbot Assistant"
-                    referrerPolicy="no-referrer"
-                    className="h-10 w-10 rounded-full border border-blue-500/30 object-cover shadow-sm"
-                  />
+      {open && (
+        <section
+          role="dialog"
+          aria-label="Sandesh's AI Assistant"
+          className="animate-chat-in fixed right-4 left-4 bottom-28 z-50 flex h-[min(540px,calc(100vh-8.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl shadow-zinc-900/15 sm:left-auto sm:right-[5.75rem] sm:bottom-5 sm:h-[min(540px,calc(100vh-4rem))] sm:w-[388px] dark:border-white/12 dark:bg-[#0B0F17] dark:shadow-black/65"
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50/95 px-4 py-3.5 dark:border-white/[0.08] dark:bg-[#0F1521]">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="relative h-10 w-10 shrink-0">
+                <img
+                  src={AI_BOT_AVATAR}
+                  alt="AI Chatbot Assistant"
+                  width={40}
+                  height={40}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-10 w-10 rounded-full border border-blue-500/30 object-cover shadow-sm"
+                />
                   <span
                     aria-hidden="true"
                     className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-[#0F1521]"
@@ -272,7 +269,10 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
                         src={AI_BOT_AVATAR}
                         alt=""
                         aria-hidden="true"
-                        referrerPolicy="no-referrer"
+                        width={24}
+                        height={24}
+                        loading="lazy"
+                        decoding="async"
                         className="h-6 w-6 shrink-0 rounded-full border border-zinc-200 object-cover dark:border-white/15"
                       />
                     )}
@@ -310,6 +310,10 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
                     src={AI_BOT_AVATAR}
                     alt=""
                     aria-hidden="true"
+                    width={24}
+                    height={24}
+                    loading="lazy"
+                    decoding="async"
                     className="h-6 w-6 shrink-0 rounded-full border border-zinc-200 object-cover dark:border-white/15"
                   />
                   <div className="inline-flex items-center gap-1 rounded-2xl rounded-bl-sm border border-zinc-200/80 bg-zinc-50 px-3.5 py-2.5 dark:border-white/[0.08] dark:bg-[#111827]">
@@ -364,10 +368,9 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
                   <Send className="h-4 w-4" />
                 </button>
               </div>
-            </form>
-          </motion.section>
-        )}
-      </AnimatePresence>
+          </form>
+        </section>
+      )}
 
       {/* Clean Vertical Bottom-Right Floating Dock: AI Avatar Trigger + WhatsApp */}
       <div className="fixed right-5 bottom-5 z-40 flex flex-col items-end gap-2.5">
@@ -385,7 +388,10 @@ export function FloatingAiChat({ open, onToggle, onClose }: FloatingAiChatProps)
             <img
               src={AI_BOT_AVATAR}
               alt="Ask AI"
-              referrerPolicy="no-referrer"
+              width={56}
+              height={56}
+              loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
             />
           )}

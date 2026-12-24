@@ -221,7 +221,7 @@ export function ServicesSection({
       className={`mx-auto max-w-[1200px] px-5 sm:px-8 ${
         isDedicated
           ? 'py-12 lg:py-16'
-          : 'border-t border-zinc-200 dark:border-white/[0.08] py-20 lg:py-24'
+          : 'content-auto border-t border-zinc-200 dark:border-white/[0.08] py-20 lg:py-24'
       }`}
     >
       {isDedicated && onBackHome && (
@@ -325,7 +325,7 @@ export function ProcessSection({
       className={`mx-auto max-w-[1200px] px-5 sm:px-8 ${
         isDedicated
           ? 'py-12 lg:py-16'
-          : 'border-t border-zinc-200 dark:border-white/[0.08] py-20 lg:py-24'
+          : 'content-auto border-t border-zinc-200 dark:border-white/[0.08] py-20 lg:py-24'
       }`}
     >
       {isDedicated && onBackHome && (

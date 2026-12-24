@@ -30,7 +30,7 @@ Only use these verified facts about Sandesh Joshi — never invent achievements,
   1. Vyayamshala Gym & Fitness (https://vyayamshala-ochre.vercel.app/) — Fitness club website with membership tiers, class timetables, coach profiles, and an interactive BMI planner.
   2. CR7 Collectors Market (https://cr7-collectors-market.vercel.app/) — Curated marketplace for rare CR7 memorabilia, graded trading cards, signed jerseys, and limited-edition collectibles.
   3. Gaming & Esports Showcase (https://manishjoshi-ten.vercel.app/) — Competitive gaming portal with knockout tournament brackets, squad registration, match feeds, and standings.
-  4. Unisex Saloon & Makeup Studio (https://unisex-saloon-and-makeup-studio-aca.vercel.app/) — Appointment and service showcase for hair, grooming, and bridal makeup with pricing and time-slot booking.
+  4. Unisex Saloon & Makeup Studio (https://beauty-salons-eta.vercel.app/) — Appointment and service showcase for hair, grooming, and bridal makeup with pricing and time-slot booking.
   5. Pixel Perfect Canvas (https://pixel-perfect-canvas-5744.vercel.app/) — Browser-based layout and visual canvas tool for spacing, 8px/16px grid snapping, and responsive frame checking.
 - Services Offered:
   1. Business Website Development
@@ -228,7 +228,15 @@ async function startServer() {
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
     if (fs.existsSync(distDir)) {
-      app.use(express.static(distDir));
+      app.use(
+        '/images',
+        express.static(path.join(distDir, 'images'), { maxAge: '365d', immutable: true }),
+      );
+      app.use(
+        '/assets',
+        express.static(path.join(distDir, 'assets'), { maxAge: '365d', immutable: true }),
+      );
+      app.use(express.static(distDir, { maxAge: '1h' }));
       app.get('*', (_req, res) => {
         res.sendFile(path.join(distDir, 'index.html'));
       });

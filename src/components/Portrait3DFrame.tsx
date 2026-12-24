@@ -70,16 +70,28 @@ export function Portrait3DFrame() {
           />
 
           <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-zinc-900">
-            <img
-              src={PROFILE_PHOTO}
-              alt="Sandesh Joshi — Web Developer & Creative Designer"
-              loading="eager"
-              decoding="sync"
-              fetchPriority="high"
-              width={640}
-              height={800}
-              className="h-full w-full object-cover object-top"
-            />
+            <picture>
+              <source
+                type="image/avif"
+                srcSet="/images/sandesh_portrait_sm.avif 400w, /images/sandesh_portrait.avif 600w"
+                sizes="(max-width: 640px) 340px, 340px"
+              />
+              <source
+                type="image/webp"
+                srcSet="/images/sandesh_portrait_sm.webp 400w, /images/sandesh_portrait.webp 600w"
+                sizes="(max-width: 640px) 340px, 340px"
+              />
+              <img
+                src={PROFILE_PHOTO}
+                alt="Sandesh Joshi — Web Developer & Creative Designer"
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
+                width={440}
+                height={550}
+                className="h-full w-full object-cover object-top"
+              />
+            </picture>
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/30 to-transparent"
